@@ -32,12 +32,15 @@ bandit-and-bomb mark (PMAJ override applied).
   Four systems are listed — TE2 Wedge, BlastForge Pro, BlastMaster Training and
   the Client Portal — from the single registry in `src/lib/apps.js`. The website
   links in from the homepage Systems section and the footer Account column.
-- The three Base44 apps have **no published address yet**: `blastforge-pro` and
-  `blastmaster-training` both 404 on the `<app>.base44.app` pattern the Base44
-  README documents. Per the "do not invent" rule their `url` is left `null` and
-  the tiles render a "link pending" badge instead of a dead link. Set `url` in
-  `src/lib/apps.js` to switch a tile on — that file is the only thing to change,
-  whatever address they land on (base44.app, a TE2 subdomain, or Vercel).
+- All three Base44 apps are now **published and wired in** (owner supplied the
+  addresses; each confirmed returning 200):
+  TE2 Wedge → `wedge-copy-e029fba6.base44.app`,
+  BlastForge Pro → `blast-forge-flow.base44.app`,
+  BlastMaster Training → `blast-master-sync.base44.app`.
+  Base44's assigned slugs bear little relation to the app names, so they are not
+  derivable — copy them from the Base44 dashboard, never regenerate them.
+  Any future system with an unconfirmed address keeps `url: null` and renders a
+  "link pending" badge rather than a dead link.
 - `vercel.json` was missing entirely despite the Preview note below calling it
   required, so every deep link — `/intranet` included — would have 404'd on
   refresh in the deployed preview. It is now committed with the SPA rewrite.

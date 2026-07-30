@@ -26,6 +26,21 @@ bandit-and-bomb mark (PMAJ override applied).
   `logo-submark.png` is currently unused by the site.
 - Contact form on the homepage is a demo only — not connected to any endpoint
   or to TE2 Wedge intake yet.
+- **Staff intranet added** at `/intranet` (branch `intranet-systems-hub`). It is a
+  systems hub, not part of the public site: its own dark chrome via
+  `src/components/intranet/IntranetLayout.jsx`, deliberately outside `SiteLayout`.
+  Four systems are listed — TE2 Wedge, BlastForge Pro, BlastMaster Training and
+  the Client Portal — from the single registry in `src/lib/apps.js`. The website
+  links in from the homepage Systems section and the footer Account column.
+- The three Base44 apps have **no published address yet**: `blastforge-pro` and
+  `blastmaster-training` both 404 on the `<app>.base44.app` pattern the Base44
+  README documents. Per the "do not invent" rule their `url` is left `null` and
+  the tiles render a "link pending" badge instead of a dead link. Set `url` in
+  `src/lib/apps.js` to switch a tile on — that file is the only thing to change,
+  whatever address they land on (base44.app, a TE2 subdomain, or Vercel).
+- `vercel.json` was missing entirely despite the Preview note below calling it
+  required, so every deep link — `/intranet` included — would have 404'd on
+  refresh in the deployed preview. It is now committed with the SPA rewrite.
 
 ## Preview
 

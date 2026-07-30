@@ -1,5 +1,7 @@
+import { Link } from 'react-router-dom'
 import { Section, Eyebrow } from '../components/ui/Section.jsx'
 import Button from '../components/ui/Button.jsx'
+import { INTRANET_PATH } from '../lib/apps.js'
 
 const CAPABILITIES = [
   'Upload drawings',
@@ -30,6 +32,16 @@ export default function SystemsPortal() {
               Submit Project Documents
             </Button>
           </div>
+          <p className="mt-5 text-sm text-white/60">
+            TE2 staff:{' '}
+            <Link
+              to={INTRANET_PATH}
+              className="font-semibold text-te-yellow underline decoration-te-yellow/40 underline-offset-4 hover:decoration-te-yellow"
+            >
+              open the operations intranet
+            </Link>
+            .
+          </p>
         </div>
         <ul className="reveal grid grid-cols-1 gap-2.5 sm:grid-cols-2">
           {CAPABILITIES.map((c) => (

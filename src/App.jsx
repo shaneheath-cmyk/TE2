@@ -1,7 +1,9 @@
 import { Routes, Route } from 'react-router-dom'
 import SiteLayout from './components/site/SiteLayout.jsx'
+import IntranetLayout from './components/intranet/IntranetLayout.jsx'
 import Home from './pages/Home.jsx'
 import ComingSoon from './pages/ComingSoon.jsx'
+import IntranetHome from './pages/intranet/IntranetHome.jsx'
 import { SERVICES } from './lib/services.js'
 
 export default function App() {
@@ -25,6 +27,11 @@ export default function App() {
         <Route path="/privacy" element={<ComingSoon title="Privacy" />} />
         <Route path="/terms" element={<ComingSoon title="Terms and Website Use" />} />
         <Route path="*" element={<ComingSoon title="Page Not Found" />} />
+      </Route>
+
+      {/* Staff intranet — its own chrome, deliberately outside the public SiteLayout */}
+      <Route path="/intranet" element={<IntranetLayout />}>
+        <Route index element={<IntranetHome />} />
       </Route>
     </Routes>
   )

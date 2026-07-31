@@ -1,0 +1,37 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Lint
+        run: npm run lint
+
+      - name: Build
+        run: npm run build
+
+      - name: Check for unresolved placeholders
+        # Content the build brief forbids inventing (project photography, case
+        # studies, founder portrait, testimonials) ships as explicit TBD
+        # markers. This reports how many remain so a launch is never a surprise.
+        # Informational only -- it must not fail the build while placeholders
+        # are expected.
+        run: |
+          count=$(grep -ro "TBD" src/ --include=*.jsx --include=*.js | wc -l)
+          echo "Unresolved TBD placeholders: $count"
+          echo "### Placeholders remaining: $count" >> "$GITHUB_STEP_SUMMARY"

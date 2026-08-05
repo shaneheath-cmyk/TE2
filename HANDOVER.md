@@ -26,14 +26,72 @@ bandit-and-bomb mark (PMAJ override applied).
   `logo-submark.png` is currently unused by the site.
 - Contact form on the homepage is a demo only — not connected to any endpoint
   or to TE2 Wedge intake yet.
+- **Staff intranet added** at `/intranet` (branch `intranet-systems-hub`). It is a
+  systems hub, not part of the public site: its own dark chrome via
+  `src/components/intranet/IntranetLayout.jsx`, deliberately outside `SiteLayout`.
+  Four systems are listed — TE2 Wedge, BlastForge Pro, BlastMaster Training and
+  the Client Portal — from the single registry in `src/lib/apps.js`. The website
+  links in from the homepage Systems section and the footer Account column.
+- All three Base44 apps are now **published and wired in** (owner supplied the
+  addresses; each confirmed returning 200):
+  TE2 Wedge → `wedge-copy-e029fba6.base44.app`,
+  BlastForge Pro → `blast-forge-flow.base44.app`,
+  BlastMaster Training → `blast-master-sync.base44.app`.
+  Base44's assigned slugs bear little relation to the app names, so they are not
+  derivable — copy them from the Base44 dashboard, never regenerate them.
+  Any future system with an unconfirmed address keeps `url: null` and renders a
+  "link pending" badge rather than a dead link.
+- `vercel.json` was missing entirely despite the note below calling it required, so
+  every deep link — `/intranet` included — would have 404'd on refresh. It was committed
+  with the SPA rewrite; see Hosting below, as it is now scheduled for removal.
+- **SSOT** and **Library** were added to `src/lib/apps.js` with `url: null`, rendering
+  through the link-pending path. **Their names and copy are placeholders** — correct them
+  alongside the real addresses.
+- **TE2 is a client of Phalanx Prime.** Training and shot records carry a **7-year
+  retention** obligation. Those records currently live in Base44 (Wedge, BlastMaster
+  Training) — a builder default, not a decision. Records should **not** be
+  Base44-datastore-dependent; the likely shape is Base44 as workflow/UI layer with the
+  system of record moved to TE2's own store plus scheduled archival. That is a build,
+  not a config change.
 
-## Preview
+## Hosting
 
-- Vercel project: `tablelands-explosives-2` (team: phalanx-prime), preview target.
-- Deployed: https://tablelands-explosives-2-23pk3a9ri-phalanx-prime.vercel.app
-  (stable alias: tablelands-explosives-2-shaneheath-cmyk-phalanx-prime.vercel.app).
-  Vercel preview protection may require a Vercel login to view.
-- `vercel.json` SPA rewrite is required so client-side routes survive refresh.
+**Vercel is DEPRECATED for this project. Do not reintroduce it.**
+
+It was deprecated once already and came back because this file still listed it as
+the preview target with no note that it had been retired — so every new session read
+that and rebuilt on it. `vercel.json` was even committed in the process. The
+deprecation lived in conversation; the instruction to use it lived here, and the repo
+won. If you find yourself reaching for Vercel, that is this loop repeating.
+
+- **Target: `pax_node_2` (Vultr).** Phalanx Digital is hosted on `_2` and is the
+  front-facing surface for apps and digital builds; it absorbs the TE2 and Freelance
+  Administration builds. `pax_node_1` carries Phalanx Prime — surfaces not aligned to PD.
+- A persistence engine is wired to both nodes: `_1` is master, `_2` achieves state
+  through a feed from `_1`. **Direction of flow for record data is not yet pinned** —
+  resolve before any client data lands (TE2 carries 7-year retention).
+- The site is a pure static Vite SPA — no `api/`, no serverless functions, no SSR. The
+  only hosting requirement is a SPA fallback rewrite: one `try_files` line in nginx or
+  Caddy. `vercel.json` is the Vercel spelling of that and should be deleted once the
+  node config replaces it.
+- Prefer Caddy for automatic Let's Encrypt certs. **Gate:**
+  `forge.phalanxprime.com.au` currently serves over HTTP with no working TLS — prove the
+  cert pattern there before moving any hostname onto self-hosted infrastructure.
+
+## Domains
+
+- `te2.website` and `te2.app` are registered at VentraIP (2026-07-31) and both still
+  resolve to the parking page `103.42.108.46`. Neither points at anything real yet.
+- **`.app` is HSTS-preloaded at the TLD level** — Chrome never permits plain HTTP on it,
+  so a cert failure there is a total outage with no fallback. `curl` will show you the
+  parking page over HTTP and mislead you; browsers will not.
+- Intended split: `te2.website` carries the site, intranet, BlastForge, portal, SSOT and
+  Library; `te2.app` carries Wedge and Training. Recorded per-system as `home` in
+  `src/lib/apps.js` — documentation only, nothing reads it.
+- Base44 attaches **one custom domain per app**, so two apps cannot share one bare
+  domain as paths — subdomains are required.
+- Tiles still point at the working `base44.app` addresses. Switching a system to its real
+  hostname is a one-line `url` change, once that hostname actually serves with a valid cert.
 
 ## Next steps (pending owner sign-off on homepage direction)
 

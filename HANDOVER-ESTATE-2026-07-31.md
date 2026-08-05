@@ -58,7 +58,7 @@ GitHub Actions workflows), no review or issue comments.
 |---|---|---|
 | Branch | `intranet-systems-hub` | `claude/tes-build-fasble-overload-eskczm` |
 | Base | `stage-1-2-foundation-homepage` @ `edbbb77` | `main` @ `10e4d3f` |
-| Head | `e8a0d60` (3 commits) | `cb01b05` (5 commits) |
+| Head | `92870d0` (4 commits) | `cb01b05` (5 commits) |
 | State | open, draft, clean | open, draft, clean |
 
 **te2 #2** — staff intranet at `/intranet`. Six tiles from one registry in `src/lib/apps.js`.
@@ -143,13 +143,15 @@ a step. Three artifacts now carry a reversed decision.
 it lived in the repo. The repo wins every time.** Any decision that isn't written where agents
 read will be silently reversed by the next one.
 
-### Cleanup still outstanding
+### Cleanup
 
-1. **`HANDOVER.md`** — replace the `## Preview` section with the real target and an explicit
-   "Vercel is deprecated, do not reintroduce". *This is the one that stops the loop.*
-2. **`vercel.json`** — three lines, inert off-Vercel. Recommend deleting so nothing in the tree
-   implies Vercel.
-3. **te2 #2 PR body** — strip the Vercel deployment section.
+1. ~~**`HANDOVER.md`** — replace the `## Preview` section.~~ **DONE** in `92870d0`. The
+   section is now `## Hosting`, opening with "Vercel is DEPRECATED for this project. Do not
+   reintroduce it." and naming `pax_node_2` as the target. This is the change that stops the loop.
+2. **`vercel.json`** — still present. Three lines, inert off-Vercel. Delete once the node
+   config replaces it, so nothing in the tree implies Vercel.
+3. **te2 #2 PR body** — still carries a "Deployment — still needs a decision" section framed
+   entirely around Vercel git links and deployment protection. Strip it.
 4. **WBS** — rewrite against `pax_node_2`.
 
 ### Why Vercel loses on the merits
@@ -192,5 +194,18 @@ The genuine argument was never Vercel's capability, it was item 1 in section 5.
 
 - Nothing is running. No scheduled check-ins, no watches armed, no background work.
 - Both PRs are pushed and safe at the SHAs in section 3.
-- The decision record requested for `HANDOVER.md` and Drive **was never written** — this
-  document replaces it.
+- This document supersedes the decision record requested earlier for `HANDOVER.md` and Drive.
+  It is committed to the te2 repo as `HANDOVER-ESTATE-2026-07-31.md` (`92870d0`) and filed in
+  Drive under `_Agent_Group_Comms`.
+
+### Where things are written down
+
+| Location | Scope |
+|---|---|
+| `te2/HANDOVER.md`, `## Hosting` | te2 repo — the file every new session reads first |
+| `te2/HANDOVER-ESTATE-2026-07-31.md` | this document, in-repo |
+| Drive → `_Agent_Group_Comms` | this document, estate-level |
+
+The repo-scoped file alone is what allowed the last reversal to slip, since it only covers one
+build. If a decision spans the estate, it needs to live somewhere wider than a single repo —
+that is the whole reason this document exists in three places.

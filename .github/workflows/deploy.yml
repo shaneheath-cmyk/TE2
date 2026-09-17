@@ -1,0 +1,78 @@
+name: Deploy
+
+# Production deploys are gated: lint and build must pass in this job before the
+# deploy step runs. A failing build therefore never reaches the client's live
+# site -- which is the guarantee the managed-service plan is sold on.
+#
+# SETUP (one-time, per repo):
+#   1. Create a Vercel token: https://vercel.com/account/tokens
+#   2. Add it to this repo as a secret named VERCEL_TOKEN
+#      (Settings -> Secrets and variables -> Actions -> New repository secret)
+# Org and project IDs are non-sensitive identifiers and are set below.
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  # Never let two production deploys race each other.
+  group: production-deploy
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    env:
+      VERCEL_ORG_ID: team_QYN57JVeUJR2oU7h9YJdPHbJ
+      VERCEL_PROJECT_ID: prj_uhdmoWgLvIHAhoyfkckqS1PSToqW
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+
+      - name: Confirm deploy credentials are configured
+        id: preflight
+        run: |
+          if [ -z "${{ secrets.VERCEL_TOKEN }}" ]; then
+            echo "configured=false" >> "$GITHUB_OUTPUT"
+            {
+              echo "### Deploy skipped"
+              echo ""
+              echo "\`VERCEL_TOKEN\` is not set on this repository, so there is"
+              echo "nothing to deploy with. Add it under Settings → Secrets and"
+              echo "variables → Actions to enable automatic deploys."
+            } >> "$GITHUB_STEP_SUMMARY"
+          else
+            echo "configured=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Install dependencies
+        run: npm ci
+
+      # Gates. If either fails the job stops here and no deploy occurs.
+      - name: Lint
+        run: npm run lint
+
+      - name: Build
+        run: npm run build
+
+      - name: Deploy to Vercel
+        if: steps.preflight.outputs.configured == 'true'
+        env:
+          VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+        run: |
+          npm install --global vercel@latest
+          vercel pull --yes --environment=production --token="$VERCEL_TOKEN"
+          vercel build --prod --token="$VERCEL_TOKEN"
+          url=$(vercel deploy --prebuilt --prod --token="$VERCEL_TOKEN")
+          echo "Deployed: $url"
+          {
+            echo "### Deployed to production"
+            echo ""
+            echo "$url"
+          } >> "$GITHUB_STEP_SUMMARY"

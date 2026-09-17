@@ -25,6 +25,7 @@ const COLUMNS = [
     title: 'Account',
     links: [
       { to: '/portal', label: 'Client Portal Login' },
+      { to: '/intranet', label: 'Staff Intranet' },
       { to: '/contact', label: 'Contact' },
       { to: '/privacy', label: 'Privacy' },
       { to: '/terms', label: 'Terms &amp; Website Use'.replace('&amp;', '&') },
